@@ -27,16 +27,44 @@ ALV 14%                 0,41
             {prod: 'VISA **** 1234', cost: 3.35, disabled: true},
             {prod: 'ALV 14%', cost: 0.41, disabled: true}
         ],
-        total: 3.35
+        total: 3.35,
+        printedTotal: 3.35
     })
 })
 
 test('returns an empty receipt for empty text', () => {
-    assert.deepEqual(parseReceipt(''), {date: undefined, rows: [], total: 0})
+    assert.deepEqual(parseReceipt(''), {date: undefined, rows: [], total: 0, printedTotal: null})
 })
 
 test('rounds the total to cents', () => {
     assert.equal(parseReceipt('Kauppa\nOsoite\nTuote a 0,10\nTuote b 0,20').total, 0.3)
+})
+
+describe('printed total', () => {
+    const printedTotal = line => parseReceipt(`Kauppa\nOsoite\n${line}`).printedTotal
+    test('is read in different forms', () => {
+        assert.equal(printedTotal('Yhteensä   12,50'), 12.5)
+        assert.equal(printedTotal('SUMMA: 12.50 EUR'), 12.5)
+        assert.equal(printedTotal('Total € 12.50'), 12.5)
+        assert.equal(printedTotal('YHTEENSÄ 1 234,56'), 1234.56)
+        assert.equal(printedTotal('YHTEENSÄ 1.234,56'), 1234.56)
+        assert.equal(printedTotal('YHTEENSÄ 5,00-'), -5)
+    })
+    test('is not taken from other rows', () => {
+        assert.equal(printedTotal('YHTEENSÄ 21,77 3,07 24,84'), null)
+        assert.equal(printedTotal('Bonusta yhteensä 1,00'), null)
+    })
+    test('differs from the total when a row is misread', () => {
+        const {total, printedTotal} = parseReceipt('Kauppa\nOsoite\nTelevisio 1 234,56\nYhteensä 1 234,56')
+        assert.equal(total, 234.56)
+        assert.equal(printedTotal, 1234.56)
+    })
+})
+
+test('long runs of digits, dashes or spaces are parsed quickly', () => {
+    const start = performance.now()
+    parseReceipt(`Kauppa\nOsoite\n${'-'.repeat(30)}! 1,00\n${'1'.repeat(30)}! 1,00\na${' '.repeat(400)}b`)
+    assert.ok(performance.now() - start < 1000)
 })
 
 describe('item rows', () => {

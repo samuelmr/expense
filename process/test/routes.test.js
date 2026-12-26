@@ -84,6 +84,7 @@ test('the form has the parsed rows with their categories', async () => {
     const html = await (await get('/form/a1')).text()
     assert.match(html, /name="date" type="date" value="2026-12-24"/)
     assert.match(html, /value="#Y Juusto &quot;Extra&quot;"/)
+    assert.match(html, /data-printed="6.5"/)
     // the discount gets the category of the product above it
     assert.deepEqual([...html.matchAll(/value="([\d.]+)" selected/g)].map(m => m[1]), ['01.1', '13.1', '13.1'])
     assert.equal(html, await (await get('/form/a1')).text(), 'reloading gives the same form')

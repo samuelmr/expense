@@ -74,13 +74,35 @@ async function openReceipt(button) {
     }
 }
 
+function euros(amount, signDisplay = 'auto') {
+    return Number(amount).toLocaleString('fi-FI', {style: 'currency', currency: 'EUR', signDisplay})
+}
+
 function updateTotal() {
     let total = 0
     for (const input of form.querySelectorAll('input[name="cost[]"]:enabled')) {
         total += parseFloat(input.value) || 0
     }
-    form.querySelector('#total').textContent =
-        total.toLocaleString('fi-FI', {style: 'currency', currency: 'EUR'})
+    form.querySelector('#total').textContent = euros(total)
+    checkTotal(total)
+}
+
+// Warns when the selected rows do not add up to the total printed on the receipt
+function checkTotal(total) {
+    const check = form.querySelector('#total-check')
+    const {printed} = check.dataset
+    const difference = Math.round((total - parseFloat(printed)) * 100) / 100
+    let message = ''
+    if (printed == '') {
+        message = 'Kuitin loppusummaa ei löytynyt, tarkista summa.'
+    }
+    else if (difference) {
+        message = `Ei täsmää: kuitissa ${euros(printed)}, ero ${euros(difference, 'always')}.`
+    }
+    check.classList.toggle('mismatch', printed != '' && difference != 0)
+    if (check.textContent != message) { // avoid announcing the same text again
+        check.textContent = message
+    }
 }
 
 function changeTag(change) {

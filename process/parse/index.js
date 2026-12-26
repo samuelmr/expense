@@ -5,22 +5,36 @@ import {isNonProductRow} from './rows.js'
 import {findVendor} from './vendors/index.js'
 
 const DATE_RE = /(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{2,4})\s*(asti|saakka)?/
-const ITEM_ROW_RE = /\s*(.*)\s+([-\d]*)[\.,](\d{2})(-?)[\s\d]*?[A-Z€]?\s*$/
-const TOTAL_LINE_RE = /^\s*(yhteensä|totalt)\s+-?[\d ]+[\.,]\d{2}-?\s*$/i
+// For a line without trailing space. Anchored: otherwise long runs of spaces,
+// common in text from PDF files, take seconds to reject
+const ITEM_ROW_RE = /^(.*)\s+([-\d]*)[\.,](\d{2})(-?)[\s\d]*?[A-Z€]?$/
+// Used with vendor rules, where the total line ends the products
+const TOTAL_LINE_RE = /^\s*(?:yhteensä|totalt)\s+(-?[\d .]*\d[\.,]\d{2}-?)\s*$/i
+// Used for other shops, only to check the result
+const GENERIC_TOTAL_LINE_RE = /^\s*(?:yhteensä|yht\.?|(?:loppu)?summa|totalt?|maksettava(?: yhteensä)?)[\s:]+(?:EUR|€)?\s*(-?[\d .]*\d[\.,]\d{2}-?)\s*(?:EUR|€)?\s*$/i
 const MIN_ROW_LENGTH = 3
 
 /**
  * @param {string} text
- * @returns {{date: string|undefined, rows: {prod: string, cost: number, disabled: true|null}[], total: number}}
+ * @returns {{date: string|undefined, rows: {prod: string, cost: number, disabled: true|null}[], total: number, printedTotal: number|null}}
  *   disabled marks rows that are not products (sums, payments, VAT);
- *   they are not included in the total
+ *   they are not included in the total.
+ *   printedTotal is the total on the receipt: if it differs from total, some
+ *   rows were probably misread
  */
 export function parseReceipt(text) {
     const rows = []
     let total = 0
     let date
     const lines = clean(text).split('\n')
-    const isNonProduct = rowClassifier(text, lines)
+    const vendor = findVendor(text)
+    const vendorTotal = vendor && findTotal(lines, TOTAL_LINE_RE)
+    const printed = vendorTotal ?? findTotal(lines, GENERIC_TOTAL_LINE_RE)
+    // The vendor's rules need the total line to tell where the products end.
+    // Without a known vendor or a total line, use the generic rules.
+    const isNonProduct = vendorTotal
+        ? (prod, index) => index >= vendorTotal.index || vendor.isNonProductRow(prod)
+        : isNonProductRow
     for (const [index, line] of lines.entries()) {
         if (line.length < MIN_ROW_LENGTH) {
             continue
@@ -39,18 +53,28 @@ export function parseReceipt(text) {
             date = found.date
         }
     }
-    return {date, rows, total: Math.round(total * 100) / 100}
+    return {
+        date,
+        rows,
+        total: Math.round(total * 100) / 100,
+        printedTotal: printed?.amount ?? null
+    }
 }
 
-// The vendor's rules need the total line to tell where the products end.
-// Without a known vendor or a total line, use the generic rules.
-function rowClassifier(text, lines) {
-    const vendor = findVendor(text)
-    const totalIndex = vendor ? lines.findIndex(line => TOTAL_LINE_RE.test(line)) : -1
-    if (totalIndex < 0) {
-        return isNonProductRow
+function findTotal(lines, lineRe) {
+    for (const [index, line] of lines.entries()) {
+        const match = line.trim().replace(/\s+/g, ' ').match(lineRe)
+        if (match) {
+            return {index, amount: parseTotal(match[1])}
+        }
     }
-    return (prod, index) => index >= totalIndex || vendor.isNonProductRow(prod)
+    return null
+}
+
+// "1 234,56", "1.234,56" and "5,00-"
+function parseTotal(text) {
+    const cents = parseInt(text.replace(/\D/g, ''), 10)
+    return (text.includes('-') ? -cents : cents) / 100
 }
 
 // FIXME: without the g flag this removes only one character, usually the first
@@ -61,7 +85,7 @@ function clean(text) {
 }
 
 function parseItemRow(line) {
-    const match = line.match(ITEM_ROW_RE)
+    const match = line.trimEnd().match(ITEM_ROW_RE)
     if (!match) {
         return null
     }

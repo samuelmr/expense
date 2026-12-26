@@ -54,7 +54,7 @@ export function listView(files) {
  ${files.length ? `<ul>${items.join('')}</ul>` : '<p class="hint">Ei käsiteltäviä kuitteja.</p>'}`
 }
 
-export function formView({id, filename, date, rows, total, types}) {
+export function formView({id, filename, date, rows, total, printedTotal, types}) {
     let previousType
     const body = rows.map(row => {
         const prod = PREFIX + row.prod
@@ -89,6 +89,7 @@ export function formView({id, filename, date, rows, total, types}) {
  </div>
  <footer>
   <span>Yhteensä <output id="total">${escapeHtml(total)}</output></span>
+  <p id="total-check" role="status" data-printed="${escapeHtml(printedTotal)}"></p>
   <button class="primary">Tallenna</button>
  </footer>
 </form>`

@@ -76,6 +76,8 @@ button:disabled { cursor: default; opacity: .6; }
 #form header label:first-of-type { margin-right: auto; }
 #form footer { border-top: 1px solid var(--line); justify-content: space-between; }
 #total { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; margin-left: .4rem; }
+#total-check { color: var(--muted); flex: 1; margin: 0; }
+#total-check.mismatch { color: var(--error); font-weight: 600; }
 #form input:not([type="checkbox"]), #form select { background: var(--surface); border: 1px solid var(--line); padding: .3rem .4rem; }
 
 .rows { flex: 1; overflow: auto; }
