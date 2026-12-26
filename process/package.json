@@ -1,0 +1,12 @@
+{
+  "type": "module",
+  "dependencies": {
+    "express": "latest",
+    "google-auth-library": "latest",
+    "googleapis": "latest",
+    "gs": "^0.0.2",
+    "mysql2": "latest",
+    "pdf-extract": "latest",
+    "tesseract.js": "latest"
+  }
+}

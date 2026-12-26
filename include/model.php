@@ -105,7 +105,7 @@
       return strtotime($date);
     }
     $date_re_fi = '/(\d{1,2})\D(\d{1,2})\D(\d{2,4})/';
-    if (preg_match($date_re, $date, $match)) {
+    if (preg_match($date_re_fi, $date, $match)) {
       $d = sprintf('%02d', $match[1]);
       $m = sprintf('%02d', $match[2]);
       $y = $match[3];

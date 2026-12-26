@@ -1133,7 +1133,7 @@ EOS;
   curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, 1);
   curl_setopt($curl_handle, CURLOPT_USERAGENT, 'kulutus.seuranta.org');
   $contents = curl_exec($curl_handle);
-  curl_close($curl_handle);
+  // curl_close($curl_handle);
   return $contents;
  }
 
