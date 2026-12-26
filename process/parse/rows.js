@@ -1,4 +1,5 @@
-// Recognizes the receipt rows that have an amount but are not products.
+// Generic rules for rows that have an amount but are not products. Used when
+// there is no vendor module for the receipt.
 
 const SUM_ROW_RE = /(summa)|(yhteens)|(yht\.)|(totalt)|(plussaa kerrytt)|(som ger plussa)|(bonusta kerrytt)|(s-etualennukset)|(bonusostoihin)|(ruokaostokset)|(käyttötavaraostokset)|(korttimaksu)|(verkkomaksu)|(hinta eur\/l)|(k.teinen)|(tavarat)|(Given discount)|(maksun tiedot:)|(kampanja)|(norm\.)|(rivialennus)|(s-etu alennus)|(kokonaishinta oli)|(tit Plussa-kortilla)/i
 const CARD_ROW_RE = /(visa)|(electron)|(debit)|(credit)|(\*\*\*\*)/i

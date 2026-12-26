@@ -1,0 +1,14 @@
+// K-Citymarket, K-Supermarket and K-Market.
+//
+//   Creme Bonjour 200g maustamaton   4,70
+//   2 KPL 2,35 €/KPL                         no amount at the end: not a row
+//   PLUSSA-ETU                       0,70-   discounts are subtracted
+//   KAMPANJA-ETU                     1,57-
+//   ----------
+//   YHTEENSÄ                         ...     TOTALT on Swedish receipts
+
+export default {
+    header: /^\W*K-(citymarket|supermarket|market)\b/i,
+    // Every row above the total counts, also the discounts
+    isNonProductRow: () => false
+}
