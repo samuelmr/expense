@@ -10,8 +10,13 @@
 
 import {AMOUNT} from '../amounts.js'
 
+// Article number, name, F for some products, quantity and unit price
+const PRODUCT_RE = /^\d{8} (.+?)(?: F)? -?\d+\.\d{2} -?\d+\.\d{2}$/
+
 export default {
     header: /^\W*IKEA\b/i,
     totalLine: new RegExp(`(?:^| )yhteensä ${AMOUNT}$`, 'i'),
-    isNonProductRow: prod => /^IKEA jäsenedut/i.test(prod)
+    isNonProductRow: prod => /^IKEA jäsenedut/i.test(prod),
+    // Only the name, so that the category is remembered for any quantity and price
+    productName: prod => prod.replace(/\s+/g, ' ').replace(PRODUCT_RE, '$1')
 }

@@ -7,6 +7,7 @@
 //   totalLine        matches the total (first group: the amount). Rows from the
 //                    total on are never products
 //   isNonProductRow  tells whether a row above the total is not a product
+//   productName      optional, cleans the name of a row
 // or, when the layout is too different, its own parser:
 //   parseRows        gets all lines, returns {rows, printedTotal} or null if it
 //                    can't read the receipt

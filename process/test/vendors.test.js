@@ -119,20 +119,20 @@ Yhteensä           1,00`)
     assert.deepEqual(products(receipt), [['Prisma-kynä', 2]])
 })
 
-test('IKEA: the sum of member discounts is not a product', () => {
+test('IKEA: product names are cleaned and the sum of member discounts is not a product', () => {
     const receipt = parseReceipt(`Sähköinen kuitti
 IKEA ESIMERKKI
 Päivämäärä 2.3.2025
 IKEA Jäsenedut/alennus    2.30
 Tuotenumero Tuotteen nimi Määrä Yhteensä Summa Alv
-12345678 TUOTE musta          2.00  14.99   29.98 0
+12345678 TUOTE 365+ 24x32 musta 1.5 F     2.00  14.99   29.98 0
 10-100_Family                               -2.30
 Maksutapa  Summa              Tuotteiden määrä    2
 VISA       27.68 EUR          Yhteensä        27.68
                               Vero             5.63
                               Veroton         22.05
 SUMMA 27,68 EUR`)
-    assert.deepEqual(products(receipt).map(([, cost]) => cost), [29.98, -2.3])
+    assert.deepEqual(products(receipt), [['TUOTE 365+ 24x32 musta 1.5', 29.98], ['10-100_Family', -2.3]])
     assert.equal(receipt.total, 27.68)
     assert.equal(receipt.printedTotal, 27.68)
 })

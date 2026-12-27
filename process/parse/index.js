@@ -46,7 +46,11 @@ function parseRows(lines, vendor) {
         : isNonProductRow
     const rows = lines.flatMap((line, index) => {
         const row = parseItemRow(line)
-        return row ? [{...row, disabled: isNonProduct(row.prod, index) || null}] : []
+        if (!row) {
+            return []
+        }
+        const disabled = isNonProduct(row.prod, index) || null
+        return [{...row, prod: vendor?.productName?.(row.prod) ?? row.prod, disabled}]
     })
     return {rows, printedTotal: printed?.amount ?? null}
 }
