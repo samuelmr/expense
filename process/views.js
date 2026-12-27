@@ -1,7 +1,5 @@
 import {categories} from './categories.js'
 
-const PREFIX = '#Y ' // default tag, added to all products
-
 const dateFormatter = new Intl.DateTimeFormat('fi-FI', {dateStyle: 'short', timeStyle: 'short'})
 
 const ENTITIES = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}
@@ -54,11 +52,15 @@ export function listView(files) {
  ${files.length ? `<ul>${items.join('')}</ul>` : '<p class="hint">Ei käsiteltäviä kuitteja.</p>'}`
 }
 
-export function formView({id, filename, date, rows, total, printedTotal, types}) {
+/**
+ * @param {object} receipt
+ * @param {object} settings  see settings-sample.json
+ */
+export function formView({id, filename, date, rows, total, printedTotal, types}, {tag = '', fuelDescriptions = {}} = {}) {
     let previousType
     const body = rows.map(row => {
-        const prod = PREFIX + row.prod
-        let type = types[prod]
+        const prod = `${tag} ${fuelDescriptions[row.fuel] || row.prod}`.trim()
+        let type = types[prod] ?? row.type
         if (row.cost < 0) {
             type = previousType // a discount or a refund belongs to the product above it
         }
@@ -72,7 +74,7 @@ export function formView({id, filename, date, rows, total, printedTotal, types})
  <input name="filename" type="hidden" value="${escapeHtml(filename)}">
  <header>
   <label>Päivä <input name="date" type="date" value="${escapeHtml(date)}" required></label>
-  <label>Tunniste <input id="tag" type="text" size="8" value="${escapeHtml(PREFIX.trim())}"></label>
+  <label>Tunniste <input id="tag" type="text" size="8" value="${escapeHtml(tag)}"></label>
   <button type="button" id="addtag">Lisää</button>
   <button type="button" id="removetag">Poista</button>
  </header>

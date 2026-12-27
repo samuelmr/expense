@@ -67,4 +67,16 @@ your environment):
 	# update reference tables sometime in the morning
 	45 10 15 * * /usr/bin/php /www/expense/scripts/create-references.php
 
+### Receipt processor (optional)
+`process/` has a Node.js app that reads receipts from a Google Drive folder and
+inserts them into the database. Its personal preferences are in `settings.json`:
+
+	cd process
+	cp settings-sample.json settings.json
+	$EDITOR settings.json
+
+* `tag` is added to the beginning of every product
+* `fuelDescriptions` replaces the product name on fuel receipts, separately for
+  `petrol` and `diesel`. Leave one out to keep the name on the receipt.
+
 ### That's it

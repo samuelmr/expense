@@ -118,3 +118,90 @@ Kampanja           1,00-
 Yhteensä           1,00`)
     assert.deepEqual(products(receipt), [['Prisma-kynä', 2]])
 })
+
+test('IKEA: the sum of member discounts is not a product', () => {
+    const receipt = parseReceipt(`Sähköinen kuitti
+IKEA ESIMERKKI
+Päivämäärä 2.3.2025
+IKEA Jäsenedut/alennus    2.30
+Tuotenumero Tuotteen nimi Määrä Yhteensä Summa Alv
+12345678 TUOTE musta          2.00  14.99   29.98 0
+10-100_Family                               -2.30
+Maksutapa  Summa              Tuotteiden määrä    2
+VISA       27.68 EUR          Yhteensä        27.68
+                              Vero             5.63
+                              Veroton         22.05
+SUMMA 27,68 EUR`)
+    assert.deepEqual(products(receipt).map(([, cost]) => cost), [29.98, -2.3])
+    assert.equal(receipt.total, 27.68)
+    assert.equal(receipt.printedTotal, 27.68)
+})
+
+const FUEL_RECEIPTS = {
+    'ABC in Finnish': [`ABC Esimerkki
+Testikatu 1
+puh. 010 000 0000
+Tosite: T83/4095 P2
+10.11.2024 12.45.02
+BE 95 E10
+Litraa                 13,60
+Hinta EUR/l            1,716
+YHTEENSÄ: EUR          23,34
+MOBIILIMAKSU           23,34 EUR
+EUR ALV 0%             18,60
+ALV %                  25,50
+ALV EUR                 4,74
+Yhteensä:              23,34
+Bonusostoihin kirjattu 0173 23,34`, 'BE 95 E10', 23.34, 'petrol'],
+    'ABC in English': [`ABC S-market Esimerkki
+Testikatu 1
+12.02.2026 10:58:46
+E95
+Litres 36,68
+Price EUR/l 1,823
+EUR TOTAL 66,87
+EUR VAT 0% 53,28
+VAT EUR 13,59
+Total 66,87
+Registered in Bonus purchases    66,87`, 'E95', 66.87, 'petrol'],
+    'St1': [`St1 Esimerkki
+Testikatu 1
+14.04.2024 20:11
+95E10 EXTRA 61,81
+
+34.59L 1.787 EUR/L
+
+Given discount 0,35
+VAT % Without VAT VAT Total
+24,00 49,85 11,96 61,81
+Total 61,81 €`, '95E10 EXTRA', 61.81, 'petrol'],
+    'St1, newer layout with OCR errors': [`St1 Esimerkki
+Testikatu 1
+25.07.2025 18:34
+95 E10 59,68
+38,78 | 1,539 €/|
+Total: 59,68 €
+Discount: 1,55 €
+VAT % Before VAT VAT Total
+25,5 47,55 12,13 59,68`, '95 E10', 59.68, 'petrol'],
+    'diesel': [`St1 Esimerkki
+Testikatu 1
+10.07.2024 16:46
+Diesel -20 18,56
+10.38 L 1.788 EUR/L
+Total 18,56 €`, 'Diesel -20', 18.56, 'diesel']
+}
+for (const [name, [text, prod, cost, fuel]] of Object.entries(FUEL_RECEIPTS)) {
+    test(`fuel: ${name}`, () => {
+        const receipt = parseReceipt(text)
+        assert.deepEqual(receipt.rows, [{prod, cost, disabled: null, type: '07.2', fuel}])
+        assert.equal(receipt.total, cost)
+        assert.equal(receipt.printedTotal, cost)
+    })
+}
+
+test('fuel: a misread amount shows as a difference', () => {
+    const {total, printedTotal} = parseReceipt(FUEL_RECEIPTS.St1[0].replace('EXTRA 61,81', 'EXTRA 67,81'))
+    assert.equal(total, 67.81)
+    assert.equal(printedTotal, 61.81)
+})

@@ -1,6 +1,7 @@
 import {after, before, beforeEach, test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createApp} from '../routes.js'
+import {formView} from '../views.js'
 
 let signedIn, saved, renamed, renameFails, server, base
 
@@ -27,11 +28,14 @@ const db = {
     getTypes: async () => ({'#Y Juusto "Extra"': '01.1', '#Y Saippua': '13.1'}),
     saveRows: async (date, rows) => { saved.push({date, rows}) }
 }
-const extractText = async () =>
+let receiptText
+const RECEIPT =
     'Kauppa\nOsoite\n24.12.2026\nJuusto "Extra" 5,00\nSaippua 2,00\nAlennus 0,50-\nYhteensä 6,50\n'
 
+const extractText = async () => receiptText
+
 before(async () => {
-    server = createApp({google, db, extractText}).listen(0)
+    server = createApp({google, db, extractText, settings: {tag: '#Y', fuelDescriptions: {petrol: 'petrol for the car'}}}).listen(0)
     await new Promise(resolve => server.once('listening', resolve))
     base = `http://localhost:${server.address().port}`
 })
@@ -39,6 +43,7 @@ after(() => server.close())
 beforeEach(t => {
     signedIn = true
     renameFails = false
+    receiptText = RECEIPT
     saved = []
     renamed = []
     t.mock?.method(console, 'error', () => {})
@@ -88,6 +93,22 @@ test('the form has the parsed rows with their categories', async () => {
     // the discount gets the category of the product above it
     assert.deepEqual([...html.matchAll(/value="([\d.]+)" selected/g)].map(m => m[1]), ['01.1', '13.1', '13.1'])
     assert.equal(html, await (await get('/form/a1')).text(), 'reloading gives the same form')
+})
+
+test('fuel gets the description in the settings', async () => {
+    const fuel = name => `Asema\nOsoite\n${name}  50,00\n25.00L 2.000 EUR/L\nTotal 50,00 €`
+    receiptText = fuel('95E10')
+    let html = await (await get('/form/a1')).text()
+    assert.match(html, /value="#Y petrol for the car"/)
+    assert.match(html, /value="07.2" selected/)
+    receiptText = fuel('Diesel')
+    html = await (await get('/form/a1')).text()
+    assert.match(html, /value="#Y Diesel"/, 'no description for diesel in the settings')
+})
+
+test('the settings are optional', () => {
+    const html = formView({id: 'a', filename: 'a', rows: [{prod: 'Maito', cost: 1}], types: {}})
+    assert.match(html, /value="Maito"/)
 })
 
 test('a failure gives an error instead of no response', async () => {

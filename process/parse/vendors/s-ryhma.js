@@ -16,9 +16,12 @@
 //   3 KPL 0,59 €/KPL                 1,77
 //   KAMPANJA                        -1,54
 
+import {AMOUNT} from '../amounts.js'
+
 const EXPLANATION_RE = /^(norm\.|kampanja|\S*alennus( \d+ ?%)?|\d+ kpl [\d,.]+ ?€\/kpl)$/i
 
 export default {
     header: /^\W*(S-market|Prisma|Alepa|Sale)\b/i,
+    totalLine: new RegExp(`^(?:yhteensä|totalt) ${AMOUNT}$`, 'i'),
     isNonProductRow: prod => EXPLANATION_RE.test(prod.replace(/\s+/g, ' '))
 }

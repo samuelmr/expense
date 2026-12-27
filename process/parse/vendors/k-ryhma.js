@@ -7,8 +7,11 @@
 //   ----------
 //   YHTEENSÄ                         ...     TOTALT on Swedish receipts
 
+import {AMOUNT} from '../amounts.js'
+
 export default {
     header: /^\W*K-(citymarket|supermarket|market)\b/i,
+    totalLine: new RegExp(`^(?:yhteensä|totalt) ${AMOUNT}$`, 'i'),
     // Every row above the total counts, also the discounts
     isNonProductRow: () => false
 }

@@ -1,0 +1,7 @@
+{
+  "tag": "#home",
+  "fuelDescriptions": {
+    "petrol": "petrol for the car",
+    "diesel": "diesel for the van"
+  }
+}

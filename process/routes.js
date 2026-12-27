@@ -10,7 +10,7 @@ const GENERIC_NAMES = [
     'File_000.png' // St1 Way
 ]
 
-export function createApp({google, db, extractText}) {
+export function createApp({google, db, extractText, settings}) {
     const app = express()
     app.use(express.urlencoded({extended: true}))
     app.use(express.static(fileURLToPath(new URL('static', import.meta.url))))
@@ -57,7 +57,7 @@ export function createApp({google, db, extractText}) {
         const {id} = req.params
         const [{name, mimeType, content}, types] = await Promise.all([google.getReceipt(id), db.getTypes()])
         const receipt = parseReceipt(await extractText(content, mimeType))
-        res.send(formView({id, filename: name, types, ...receipt}))
+        res.send(formView({id, filename: name, types, ...receipt}, settings))
     })
     app.post('/insert', signedIn, async (req, res) => {
         const {id, date, filename, prod = [], cost, type, other, currency} = req.body ?? {}
