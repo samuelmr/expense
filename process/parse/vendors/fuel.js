@@ -15,9 +15,10 @@
 
 import {AMOUNT, findAmounts, parseAmount} from '../amounts.js'
 
+// In screenshots OCR can read the St1 logo as "1st" or "15t"
 const FUEL_RE = new RegExp(
-    `^((?:BE )?E?9[58](?: ?E\\d{1,2})?(?: [a-z+]+)?|diesel(?: [-+\\w]+)?)(?: ${AMOUNT} ?€?)?$`, 'i')
-const UNIT_PRICE_RE = /(EUR|€) ?\/ ?[l|]/i // OCR reads l as |
+    `^(?:[1l][s5]t )?((?:BE )?E?9[58](?: ?E\\d{1,2})?(?: [a-z+]+)?|diesel(?: [-+\\w]+)?)(?: ${AMOUNT} ?€?)?$`, 'i')
+const UNIT_PRICE_RE = /(EUR|€) ?\/ ?([l|]|1?$)/i // OCR reads l as | or 1, or misses it
 const TOTAL_LINE_RE = new RegExp(`^(?:EUR )?(?:yhteensä|total)[ :]+(?:EUR )?${AMOUNT} ?€?$`, 'i')
 const CAR_USE = '07.2' // Yksityisajoneuvojen käyttö
 

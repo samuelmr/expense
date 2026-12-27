@@ -33,7 +33,8 @@ export function parseReceipt(text) {
     const vendor = findVendor(text)
     const {rows, printedTotal} = vendor?.parseRows?.(lines) ?? parseRows(lines, vendor)
     const total = rows.reduce((sum, row) => row.disabled ? sum : sum + row.cost, 0)
-    return {date: findDate(lines), rows, total: Math.round(total * 100) / 100, printedTotal}
+    const dateLines = lines.filter(line => vendor?.dateLine?.test(line))
+    return {date: findDate(dateLines) ?? findDate(lines), rows, total: Math.round(total * 100) / 100, printedTotal}
 }
 
 function parseRows(lines, vendor) {
@@ -50,9 +51,19 @@ function parseRows(lines, vendor) {
             return []
         }
         const disabled = isNonProduct(row.prod, index) || null
-        return [{...row, prod: vendor?.productName?.(row.prod) ?? row.prod, disabled}]
+        return [{...row, index, disabled}]
     })
-    return {rows, printedTotal: printed?.amount ?? null}
+    const offerItems = new Set(vendorTotal
+        ? vendor.offerItems?.(rows.filter(row => row.index < vendorTotal.index))
+        : [])
+    return {
+        rows: rows.map(row => ({
+            prod: vendor?.productName?.(row.prod) ?? row.prod,
+            cost: row.cost,
+            disabled: offerItems.has(row) || row.disabled
+        })),
+        printedTotal: printed?.amount ?? null
+    }
 }
 
 // FIXME: without the g flag this removes only one character, usually the first
