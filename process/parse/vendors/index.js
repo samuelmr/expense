@@ -20,12 +20,13 @@
 import fuel from './fuel.js'
 import hm from './hm.js'
 import ikea from './ikea.js'
+import ikeaInvoice from './ikea-invoice.js'
 import kRyhma from './k-ryhma.js'
 import kotipizza from './kotipizza.js'
 import lidl from './lidl.js'
 import sRyhma from './s-ryhma.js'
 
-const VENDORS = [kRyhma, sRyhma, lidl, ikea, hm, kotipizza, fuel]
+const VENDORS = [kRyhma, sRyhma, lidl, ikea, ikeaInvoice, hm, kotipizza, fuel]
 const HEADER_LINES = 3
 
 export function findVendor(text) {

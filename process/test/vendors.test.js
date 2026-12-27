@@ -273,6 +273,38 @@ SUMMA 27,68 EUR`)
     assert.equal(receipt.printedTotal, 27.68)
 })
 
+test('IKEA invoice: the parts of a set are counted, not the set, and the date is not the delivery date', () => {
+    const receipt = parseReceipt(`Sivu 1 / 1
+Lasku / Kuitti
+Ostaja:                          Myyjä:
+Testi Asiakas                    IKEA Oy
+Tilauspäivämäärä: 8.7.2024
+02100 Espoo                      Laskun päivämäärä: 9.7.2024
+Toimituspäivä: 10.7.2024
+Artikkelinumero  Artikkelin nimi ja kuvaus  Lukumäärä  Artikkelihinta  ALV-  Yhteensä
+123.456.78   TESTI vmvptj 140x200 valkoinen/musta   1    279,00   24 %      279,00
+123.456.79   TESTIHYLLY 120                         2     30,00   25,5 %     60,00
+123.456.80   TESTISÄNKY/POHJA                       1    269,00             269,00
+123.456.82   TESTISÄNKY                             1    209,00   24 %      209,00
+123.456.83   POHJA 70x200                           2     30,00   24 %       60,00
+123.456.81   TESTISOHVA                             2  1 100,00   25.5 %  2 200,00
+ALV-erittely: Lasku yhteensä: € 2 808,00
+Tavarat      2 808,00
+Yhteensä     2 808,00
+Nettosumma   2 237,45
+Maksun tiedot: Maksun tyyppi   Mastercard   € 2 808,00`)
+    assert.deepEqual(products(receipt), [
+        ['TESTI vmvptj 140x200 valkoinen/musta', 279],
+        ['TESTIHYLLY 120', 60],
+        ['TESTISÄNKY', 209],
+        ['POHJA 70x200', 60],
+        ['TESTISOHVA', 2200]
+    ])
+    assert.equal(receipt.total, 2808)
+    assert.equal(receipt.printedTotal, 2808)
+    assert.equal(receipt.date, '2024-07-09')
+})
+
 const FUEL_RECEIPTS = {
     'ABC in Finnish': [`ABC Esimerkki
 Testikatu 1
