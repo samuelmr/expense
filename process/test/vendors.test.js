@@ -86,6 +86,23 @@ BONUSTA KERRYTTÄVÄT OSTOT          38,95
     assert.equal(receipt.total, 38.95)
 })
 
+test('S: member discounts are not counted', () => {
+    const receipt = parseReceipt(`S-MARKET ESIMERKKI
+Testiosuuskauppa
+TESTIKAHVI                          4,50
+  NORM.                             6,00
+  S-Etu ALENNUS                    -1,50
+TESTITEE                            2,00
+  NORM.                             4,00
+  S-Etu ALENNUS 25 %               -1,00
+  S-Etu KAMPANJA                   -1,00
+YHTEENSÄ                            6,50
+S-ETUALENNUKSET                    -3,50
+`)
+    assert.deepEqual(products(receipt), [['TESTIKAHVI', 4.5], ['TESTITEE', 2]])
+    assert.equal(receipt.total, receipt.printedTotal)
+})
+
 test('S: a multi-buy offer is counted once', () => {
     const receipt = parseReceipt(`ALEPA ESIMERKKI
 Testiosuuskauppa

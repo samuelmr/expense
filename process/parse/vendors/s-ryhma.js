@@ -7,6 +7,8 @@
 //   NORM.                            5,99
 //   KAMPANJA                        -1,00
 //
+// The discount can also be for members only: "S-Etu KAMPANJA", "S-Etu ALENNUS".
+//
 // In a multi-buy offer the offer row has the price:
 //
 //   2 * TASAERÄ 3 KPL / 1,00 €       2,00
@@ -18,7 +20,7 @@
 
 import {AMOUNT} from '../amounts.js'
 
-const EXPLANATION_RE = /^(norm\.|kampanja|\S*alennus( \d+ ?%)?|\d+ kpl [\d,.]+ ?€\/kpl)$/i
+const EXPLANATION_RE = /^(norm\.|(s-etu )?(kampanja|\S*alennus)( \d+ ?%)?|\d+ kpl [\d,.]+ ?€\/kpl)$/i
 
 export default {
     header: /^\W*(S-market|Prisma|Alepa|Sale)\b/i,
