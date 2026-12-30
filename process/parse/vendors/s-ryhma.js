@@ -7,7 +7,8 @@
 //   NORM.                            5,99
 //   KAMPANJA                        -1,00
 //
-// The discount can also be for members only: "S-Etu KAMPANJA", "S-Etu ALENNUS".
+// The discount can also be for members only: "S-Etu KAMPANJA", "S-Etu ALENNUS",
+// "S-Etukortilla".
 //
 // In a multi-buy offer the offer row has the price:
 //
@@ -28,7 +29,7 @@
 
 import {AMOUNT} from '../amounts.js'
 
-const EXPLANATION_RE = /^(norm\.|(s-etu )?(kampanja|\S*alennus)( \d+ ?%)?|\d+ kpl [\d,.]+ ?€\/kpl)$/i
+const EXPLANATION_RE = /^(norm\.|(s-etu\s?)?(kampanja|\S*kortilla|\S*alennus)( \d+ ?%)?|\d+ kpl [\d,.]+ ?€\/kpl)$/i
 
 const OFFER_RE = /^(\d+ ?\* ?)?(tasaerä|yhteishinta) /i
 

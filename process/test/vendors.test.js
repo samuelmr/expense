@@ -103,6 +103,21 @@ S-ETUALENNUKSET                    -3,50
     assert.equal(receipt.total, receipt.printedTotal)
 })
 
+test('S: a discount with the member card is not counted', () => {
+    const receipt = parseReceipt(`S-MARKET ESIMERKKI
+Testiosuuskauppa
+TESTIKAHVI                          7,00
+2 KPL       8,50 €/KPL
+NORM.                     17,00
+S-Etukortilla            -10,00
+TESTITEE                            2,00
+YHTEENSÄ                            9,00
+S-ETUALENNUKSET          -10,00
+`)
+    assert.deepEqual(products(receipt), [['TESTIKAHVI', 7], ['TESTITEE', 2]])
+    assert.equal(receipt.total, receipt.printedTotal)
+})
+
 test('S: a multi-buy offer is counted once', () => {
     const receipt = parseReceipt(`ALEPA ESIMERKKI
 Testiosuuskauppa
